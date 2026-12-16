@@ -1,4 +1,6 @@
-# Migrating RankBuddy onto HackerRankKit
+# Migrating HackerBuddy onto HackerRankKit
+
+This guide describes the original extraction. The app is now [HackerBuddy](https://github.com/adamtheturtle/hackerbuddy). The historical paths and commands below use its previous name.
 
 This package was extracted from `rankbuddy-macos` (issue #61) and is modelled closely on [CoderPadKit](https://github.com/adamtheturtle/CoderPadKit): two products (`HackerRankKit` + `HackerRankKitMock`), a flat source layout, a presentation-free error type, and the same client/mock conventions.
 It builds and tests green on its own (`swift test` in this directory — 15 tests).
