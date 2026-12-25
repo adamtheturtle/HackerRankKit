@@ -16,13 +16,51 @@ public nonisolated struct InterviewArtifactQuestion: Codable, Hashable, Sendable
     public let problemStatement: String?
     public let roleType: String?
     public let projectMode: String?
-    public let artifacts: [String: InterviewArtifactDescriptor]
+    private let entries: [String: ArtifactEntry]
+
+    public var artifacts: [String: InterviewArtifactDescriptor] {
+        entries.compactMapValues { entry in
+            guard case let .descriptor(value) = entry else { return nil }
+            return value
+        }
+    }
+
+    /// Signed workspace ZIP URLs, oldest first. The combined ZIP remains in artifacts.
+    public var aiSessionArchives: [String] {
+        guard case let .archives(urls) = entries[ArtifactEntry.archiveKey] else { return [] }
+        return urls
+    }
 
     enum CodingKeys: String, CodingKey {
         case tabID = "tab_id", questionSequence = "question_sequence", libraryQuestionID = "library_question_id"
-        case qtype, artifacts
+        case qtype, entries = "artifacts"
         case questionName = "question_name", problemStatement = "problem_statement"
         case roleType = "role_type", projectMode = "project_mode"
+    }
+}
+
+// Only ai_session_archives is an array. Preserve unknown descriptor names and the original wire shape.
+private nonisolated enum ArtifactEntry: Codable, Hashable, Sendable {
+    static let archiveKey = "ai_session_archives"
+
+    case descriptor(InterviewArtifactDescriptor)
+    case archives([String])
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if decoder.codingPath.last?.stringValue == Self.archiveKey {
+            self = try .archives(container.decode([String].self))
+        } else {
+            self = try .descriptor(container.decode(InterviewArtifactDescriptor.self))
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case let .descriptor(value): try container.encode(value)
+        case let .archives(urls): try container.encode(urls)
+        }
     }
 }
 

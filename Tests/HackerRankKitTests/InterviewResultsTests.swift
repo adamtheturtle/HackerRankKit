@@ -13,11 +13,25 @@ struct InterviewResultsTests {
             return
         }
         #expect(artifacts.questions.first?.questionName == "Demo coding task")
+        let question = try #require(artifacts.questions.first)
+        #expect(question.aiSessionArchives == ["https://example.com/first.zip", "https://example.com/second.zip"])
+        #expect(question.artifacts["ai_sessions_url"]?.state == "unavailable")
         #expect(artifacts.transcriptURL.location == nil)
         let notes = try await client.interviewNotes(id: "iv1", noteIDs: [1])
         #expect(notes.first?.editable == true)
         let saved = try await client.updateInterviewNote(id: "iv1", content: "")
         #expect(saved.updatedAt != nil)
+    }
+
+    @Test(arguments: ["{}", #"{"ai_session_archives":[]}"#, #"{"future":{"state":"pending"}}"#])
+    func `artifact entries round trip without inventing archives`(entries: String) throws {
+        let data = Data(#"{"tab_id":"1","question_sequence":1,"qtype":"code","artifacts":\#(entries)}"#.utf8)
+        let question = try JSONDecoder().decode(InterviewArtifactQuestion.self, from: data)
+        #expect(question.aiSessionArchives.isEmpty)
+        let encoded = try JSONEncoder().encode(question)
+        let original = try #require(JSONSerialization.jsonObject(with: data) as? NSDictionary)
+        let result = try #require(JSONSerialization.jsonObject(with: encoded) as? NSDictionary)
+        #expect(original == result)
     }
 
     @Test
