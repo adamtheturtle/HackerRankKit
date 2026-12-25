@@ -8,8 +8,12 @@ extension MockFixtures {
       "interviewer_notes":[{"note_id":1,"evaluator_id":2}],
       "questions":[{
         "tab_id":"1","question_sequence":1,"library_question_id":null,
-        "qtype":"code","question_name":"Demo coding task",
-        "artifacts":{"submitted_code_url":{"state":"unavailable","location":null}}
+        "qtype":"fullstack","question_name":"Demo coding task",
+        "artifacts":{
+          "submitted_code_url":{"state":"unavailable","location":null},
+          "ai_sessions_url":{"state":"unavailable","location":null},
+          "ai_session_archives":["https://example.com/first.zip","https://example.com/second.zip"]
+        }
       }]
     }
     """#
